@@ -1,5 +1,6 @@
 {
   "id": "scratchpad-root",
+  "title": "The Scratch Pad",
   "type": "column",
   "theme": "scratchpad",
   "ui_font": "Geist",
