@@ -54,7 +54,8 @@ function shortcut(name) {
     .map((part) => part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1))
     .join(mac ? "" : "+")).join(" ");
 }
-const AGENTS_CACHE = "new-menu.agents";   // herdr's own new-tab menu keeps the same cache
+const AGENTS_CACHE = "new-menu.agents";
+const TAB_MENU_W = 230, TAB_MENU_H = 116, TAB_CONFIRM_H = 150;   // the tab pill's right-click menu, and its close question   // herdr's own new-tab menu keeps the same cache
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const fallbackId = (addr) => ({ fur: FURS[hash(addr) % FURS.length], name: NAMES[hash("n" + addr) % NAMES.length] });
@@ -369,9 +370,9 @@ export default class ScratchPad extends View {
 
   // ---------- pastel popup menus opened from the rail ----------
   // one clickable row: closes the popup, then acts
-  mrow(p, key, icon, label, action, hint = "", enabled = true, bold = false) {
+  mrow(p, key, icon, label, action, hint = "", enabled = true, bold = false, color = C.ink) {
     return h_flex().id(`mr-${key}`).h(30).px(9).gap(10).rounded(7).items_center().flex_none()
-      .text_size(13).font_weight(bold ? 800 : 600).text_color(enabled ? C.ink : C.inkSoft)
+      .text_size(13).font_weight(bold ? 800 : 600).text_color(enabled ? color : C.inkSoft)
       .when(enabled, (e) => e.cursor_pointer().hover((s) => s.bg(C.menuHover)))
       .on_click(() => { if (enabled) { closeOverlay(p.overlay); action(); } })
       .child(div().w(16).flex().justify_center().child(icon ?? ""))
@@ -407,27 +408,22 @@ export default class ScratchPad extends View {
 
   // right-click on a tab pill: rename, new tab, or close (asks first)
   tabMenu(p) {
-    const name = spaces().flatMap((s) => s.tabs).find((t) => t.id === p.tab)?.name ?? p.tabName;
     const icon = (name, color = C.ink) => svg(`mods/workspace-chrome/${name}.svg`).size(14).text_color(color);
-    // stays open, unlike mrow
-    const stay = (key, iconEl, label, fn, color, hint = "") => h_flex().id(`mr-${key}`).h(30).px(9).gap(10).rounded(7)
-      .items_center().flex_none().text_size(13).font_weight(600).text_color(color).cursor_pointer()
-      .hover((s) => s.bg(C.menuHover)).on_click((_e, cx) => { fn(); cx.notify(); })
-      .child(div().w(16).flex().justify_center().child(iconEl ?? ""))
-      .child(div().flex_1().truncate().child(label))
-      .child(div().text_size(11).font_weight(500).text_color(C.inkSoft).child(hint));
-    if (this.confirm === p.tab) {
+    if (p.confirm) {
       return this.menuFrame([
-        div().px(9).py(5).text_size(12).text_color(C.ink).child(`Close "${name}"? Everything running in it ends.`),
-        stay("yes", icon("x", C.danger), "Yes, close it", () => { closeOverlay(p.overlay); run("tab.close", { id: p.tab, confirmed: true }); }, C.danger),
-        stay("no", "", "Cancel", () => { this.confirm = null; }, C.ink),
+        div().px(9).py(5).text_size(12).text_color(C.ink).child(`Close "${p.tabName}"? Everything running in it ends.`),
+        this.mrow(p, "yes", icon("x", C.danger), "Yes, close it", () => run("tab.close", { id: p.tab, confirmed: true }), "", true, false, C.danger),
+        this.mrow(p, "no", "", "Cancel", () => {}),
       ]);
     }
+    // a popup can't grow, so the question opens as its own taller popup where the menu was
+    const askToClose = () => openOverlay({ mod: "scratchpad", kind: "popup", at: p.at ?? "pointer", width: TAB_MENU_W,
+      height: TAB_CONFIRM_H, props: { role: "tab", tab: p.tab, space: p.space, tabName: p.tabName, confirm: true } });
     return this.menuFrame([
       this.mrow(p, "rename", icon("square-pen"), "Rename", () => run("tab.rename", { id: p.tab }), shortcut("tab.rename")),
       this.mrow(p, "new", icon("plus"), "New tab", () => run("tab.new", { space: p.space }), shortcut("tab.new")),
       this.rule(),
-      stay("close", icon("x", C.danger), "Close…", () => { this.confirm = p.tab; }, C.danger, shortcut("tab.close")),
+      this.mrow(p, "close", icon("x", C.danger), "Close…", askToClose, shortcut("tab.close"), true, false, C.danger),
     ]);
   }
 
@@ -484,10 +480,10 @@ export default class ScratchPad extends View {
       const showBtns = this.railHover === t.id;
       return pillBase(t.active).id(`tab-${t.id}`)
         .on_hover((on, cx) => { this.railHover = on ? t.id : (this.railHover === t.id ? null : this.railHover); cx.notify(); })
-        .on_mouse_down("right", (_e, cx) => {
+        .on_mouse_down("right", (e, cx) => {
           cx.stop_propagation();
-          openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: 230, height: 116,
-            props: { role: "tab", tab: t.id, space: space.id, tabName: t.name } });
+          openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: TAB_MENU_W, height: TAB_MENU_H,
+            props: { role: "tab", tab: t.id, space: space.id, tabName: t.name, at: { x: e.position.x, y: e.position.y } } });
         })
         .child(h_flex().id(`tabname-${t.id}`).gap(5).items_center().cursor_pointer().on_click(() => run("tab.select", { id: t.id }))
           .when(!!t.status, (e) => e.child(div().size(7).rounded_full().bg(STATUS[t.status]?.dot ?? C.railSoft)))
