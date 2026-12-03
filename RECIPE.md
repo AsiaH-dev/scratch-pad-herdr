@@ -55,7 +55,8 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
 - **Archive = `tab.settle`.** Settled tabs' cats leave the room and the rail; the box shows cats
   peeking out and a pink count badge. Click the box: a list of settled tabs (cat face, tab, cats'
   names, space) with Bring back (`tab.unsettle`) and × (close, with confirm).
-- **Rail:** right-clicking a tab pill runs `tab.rename` with no name, so Herdr asks for one;
+- **Rail:** right-clicking a tab pill opens Herdr's own tab menu (mod `menu`, props
+  `{tab: "tab", target: {id, space}}`: Rename, New tab, Close);
   hovering a tab pill shows archive and × icons (× turns the pill into "Close "name"?
   Yes / No"). **+**: Terminal, every agent from `knownAgents()` (installed first, 1–9 shortcuts;
   up to two not-installed greyed), New space, New/Open worktree. **Space name**: every space with a

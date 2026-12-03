@@ -456,7 +456,10 @@ export default class ScratchPad extends View {
       const showBtns = this.railHover === t.id;
       return pillBase(t.active).id(`tab-${t.id}`)
         .on_hover((on, cx) => { this.railHover = on ? t.id : (this.railHover === t.id ? null : this.railHover); cx.notify(); })
-        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); run("tab.rename", { id: t.id }); })   // no name: Herdr asks for one
+        .on_mouse_down("right", (_e, cx) => {   // Herdr's own tab menu: Rename, New tab, Close
+          cx.stop_propagation();
+          openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: t.id, space: space.id } } });
+        })
         .child(h_flex().id(`tabname-${t.id}`).gap(5).items_center().cursor_pointer().on_click(() => run("tab.select", { id: t.id }))
           .when(!!t.status, (e) => e.child(div().size(7).rounded_full().bg(STATUS[t.status]?.dot ?? C.railSoft)))
           .child(t.name))
