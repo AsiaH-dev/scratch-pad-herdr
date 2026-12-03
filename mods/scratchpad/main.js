@@ -288,7 +288,7 @@ export default class ScratchPad extends View {
       .transition("left", { duration: kind === "play" ? 3000 : 900, easing: "ease-in-out" })
       .transition("top", { duration: 900, easing: "ease-in-out" })
       .on_click(() => run("agent.focus", { terminal: addr }))
-      .on_mouse_down("right", () => openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: 250, height: 176,
+      .on_mouse_down("right", () => openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: 250, height: 208,
         props: { role: "menu", address: addr, tab: a.tab, name: id.name, fur: id.fur, tabName: a.tab_name } }))
       .on_hover((on, cx) => { this.hovered = on ? addr : (this.hovered === addr ? null : this.hovered); cx.notify(); })
       .child(sprite);
@@ -330,6 +330,7 @@ export default class ScratchPad extends View {
          item("yes", "Yes, close it", () => { run("tab.close", { id: p.tab, confirmed: true }); done(); }, C.danger),
          item("no", "Cancel", () => { this.confirm = null; })]
       : [item("visit", "Visit session", () => { run("agent.focus", { terminal: p.address }); done(); }),
+         item("rename", "Rename tab…", () => { done(); run("tab.rename", { id: p.tab }); }),
          item("archive", "Archive (put in the box)", () => { run("tab.settle", { id: p.tab }); done(); }),
          item("close", "Close session…", () => { this.confirm = p.tab; }, C.danger)];
     return v_flex().size_full().bg(C.menuBg).p(6).gap(1).child(head).children(body);
@@ -455,6 +456,7 @@ export default class ScratchPad extends View {
       const showBtns = this.railHover === t.id;
       return pillBase(t.active).id(`tab-${t.id}`)
         .on_hover((on, cx) => { this.railHover = on ? t.id : (this.railHover === t.id ? null : this.railHover); cx.notify(); })
+        .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); run("tab.rename", { id: t.id }); })   // no name: Herdr asks for one
         .child(h_flex().id(`tabname-${t.id}`).gap(5).items_center().cursor_pointer().on_click(() => run("tab.select", { id: t.id }))
           .when(!!t.status, (e) => e.child(div().size(7).rounded_full().bg(STATUS[t.status]?.dot ?? C.railSoft)))
           .child(t.name))

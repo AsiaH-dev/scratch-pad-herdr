@@ -28,10 +28,12 @@ herdr-app do layout.switch --name scratchpad
 
 ## Using it
 
-- **Click a cat** to visit its session. **Right-click a cat** to visit, archive or close it.
+- **Click a cat** to visit its session. **Right-click a cat** to visit, rename its tab, archive or
+  close it.
 - **Rail** (the strip under the room): click the space name to switch spaces, click a tab pill to
-  show it, hover a pill for its archive and close buttons, **+** to start a terminal or any
-  installed agent, **Menu** for Settings, the command palette, help and the layout switcher.
+  show it, right-click it to rename it, hover a pill for its archive and close buttons, **+** to
+  start a terminal or any installed agent, **Menu** for Settings, the command palette, help and the
+  layout switcher.
 - **Archive** puts a tab away (Herdr's `tab.settle`): it keeps running, and its cat hides in the
   cardboard box. Click the box to bring tabs back. A tab comes back by itself if its agent needs you.
 - The shown tab's cat wears a crown and a pink name tag, and holds still.

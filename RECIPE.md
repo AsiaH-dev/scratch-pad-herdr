@@ -49,12 +49,14 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   Entries for agents gone more than a day are forgotten. Names are unique while unused ones remain.
 - **The shown tab's cat** (agent's tab = active tab of the active space) holds still on frame A,
   stops wandering, wears a gold princess crown and a pink (`#F3B0C3`) name tag, always visible.
-- **Click a cat:** `agent.focus`. **Right-click:** a popup with Visit session, Archive (put in the
-  box), Close session… (asks "Close "tab"? Everything running in it ends." first).
+- **Click a cat:** `agent.focus`. **Right-click:** a popup with Visit session, Rename tab…
+  (`tab.rename`, Herdr asks for the name), Archive (put in the box), Close session… (asks
+  "Close "tab"? Everything running in it ends." first).
 - **Archive = `tab.settle`.** Settled tabs' cats leave the room and the rail; the box shows cats
   peeking out and a pink count badge. Click the box: a list of settled tabs (cat face, tab, cats'
   names, space) with Bring back (`tab.unsettle`) and × (close, with confirm).
-- **Rail:** hovering a tab pill shows archive and × icons (× turns the pill into "Close "name"?
+- **Rail:** right-clicking a tab pill runs `tab.rename` with no name, so Herdr asks for one;
+  hovering a tab pill shows archive and × icons (× turns the pill into "Close "name"?
   Yes / No"). **+**: Terminal, every agent from `knownAgents()` (installed first, 1–9 shortcuts;
   up to two not-installed greyed), New space, New/Open worktree. **Space name**: every space with a
   check on the shown one and its tab count, plus New space. **Menu**: Settings, Command palette,
@@ -75,7 +77,7 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   (cat right-click), `box` (archive list), `new` (+), `spaces`, `app` (Menu).
 - **Data:** `agents()`, `spaces()` (active/settled tabs), `panes()`, `knownAgents()`, `keys()`,
   `layouts()`, `shared()/setShared()`, `settings().zoom`.
-- **Commands:** `agent.focus`, `tab.select`, `tab.new`, `tab.settle`, `tab.unsettle`, `tab.close`
+- **Commands:** `agent.focus`, `tab.select`, `tab.new`, `tab.rename`, `tab.settle`, `tab.unsettle`, `tab.close`
   (`confirmed: true`, after the mod's own confirm), `space.select`, `space.new`, `layout.switch`,
   `app.settings`, `app.palette`, `app.help`, `app.whats_new`, `app.feedback`; `setAgentOrder`
   (blocked, working, done, idle, archived).
