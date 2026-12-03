@@ -55,8 +55,8 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
 - **Archive = `tab.settle`.** Settled tabs' cats leave the room and the rail; the box shows cats
   peeking out and a pink count badge. Click the box: a list of settled tabs (cat face, tab, cats'
   names, space) with Bring back (`tab.unsettle`) and × (close, with confirm).
-- **Rail:** right-clicking a tab pill opens Herdr's own tab menu (mod `menu`, props
-  `{tab: "tab", target: {id, space}}`: Rename, New tab, Close);
+- **Rail:** right-clicking a tab pill opens a pastel menu: Rename (`tab.rename`, Herdr asks for
+  the name), New tab, Close… (asks "Close "name"? Everything running in it ends." first);
   hovering a tab pill shows archive and × icons (× turns the pill into "Close "name"?
   Yes / No"). **+**: Terminal, every agent from `knownAgents()` (installed first, 1–9 shortcuts;
   up to two not-installed greyed), New space, New/Open worktree. **Space name**: every space with a
@@ -75,7 +75,8 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   `preview: layouts/scratchpad.svg`.
 - **One mod** `mods/scratchpad/main.js` (`mod.json`: `{"place":"none"}`), by `role`: none = room,
   `rail`, `pane`, and popups opened with `openOverlay({kind: "popup", at: "pointer"})`: `menu`
-  (cat right-click), `box` (archive list), `new` (+), `spaces`, `app` (Menu).
+  (cat right-click), `box` (archive list), `new` (+), `spaces`, `app` (Menu), `tab` (tab pill
+  right-click).
 - **Data:** `agents()`, `spaces()` (active/settled tabs), `panes()`, `knownAgents()`, `keys()`,
   `layouts()`, `shared()/setShared()`, `settings().zoom`.
 - **Commands:** `agent.focus`, `tab.select`, `tab.new`, `tab.rename`, `tab.settle`, `tab.unsettle`, `tab.close`
