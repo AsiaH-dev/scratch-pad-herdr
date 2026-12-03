@@ -54,8 +54,8 @@ function shortcut(name) {
     .map((part) => part.length === 1 ? part.toUpperCase() : part[0].toUpperCase() + part.slice(1))
     .join(mac ? "" : "+")).join(" ");
 }
-const AGENTS_CACHE = "new-menu.agents";
-const TAB_MENU_W = 230, TAB_MENU_H = 116, TAB_CONFIRM_H = 150;   // the tab pill's right-click menu, and its close question   // herdr's own new-tab menu keeps the same cache
+const AGENTS_CACHE = "new-menu.agents";   // herdr's own new-tab menu keeps the same cache
+const TAB_MENU_W = 230, TAB_MENU_H = 116, TAB_CONFIRM_H = 150;   // the tab pill's right-click menu, and its close question
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
 const fallbackId = (addr) => ({ fur: FURS[hash(addr) % FURS.length], name: NAMES[hash("n" + addr) % NAMES.length] });
