@@ -61,13 +61,14 @@ const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c
 const fallbackId = (addr) => ({ fur: FURS[hash(addr) % FURS.length], name: NAMES[hash("n" + addr) % NAMES.length] });
 
 // Shows frame A and frame B in turn. Herdr has no native image-frame animation, so each frame
-// fades on a linear opacity loop pushed far past 0..1: opacity clamps, so each frame sits fully
-// shown or fully hidden and only the brief crossing in between is a fade.
+// runs a linear opacity loop pushed far past 0..1: opacity clamps, so each frame sits fully shown
+// or fully hidden. The range is wide enough that the crossing lasts well under one ~33 ms redraw;
+// a slower crossing leaves both frames half transparent and the room shows through the cat.
 function flip(id, a, b, w, h, period) {
   const layer = (src, from, to, key) => div().id(`${id}-${key}`).absolute().left(0).top(0).w(w).h(h)
     .loop("opacity", { from, to, period, easing: "linear" })
     .child(image(src).w(w).h(h));
-  return div().relative().w(w).h(h).child(layer(a, 9, -8, "a")).child(layer(b, -8, 9, "b"));
+  return div().relative().w(w).h(h).child(layer(a, 500, -499, "a")).child(layer(b, -499, 500, "b"));
 }
 
 export default class ScratchPad extends View {

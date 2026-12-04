@@ -92,8 +92,10 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
 ## Watch out
 
 - **Frame animation:** Herdr has no image-frame flipping. Each pose stacks frame A and B with
-  linear `.loop("opacity", …)` running from 9 to -8 and -8 to 9: opacity clamps, so each frame is
-  fully on or off and only the crossing fades. Don't animate with timers.
+  linear `.loop("opacity", …)` running from 500 to -499 and -499 to 500: opacity clamps, so each
+  frame is fully on or off and the swap reads as a clean cut. Keep the range wide: a narrow one
+  (say 9 to -8) gives a crossing long enough to draw, where both frames sit half transparent and
+  the cat blinks see-through. Don't animate with timers.
 - Wandering is the only timer (3.4s, skipped while the window is hidden and when nobody works).
 - Popups get the theme's dark frame; each popup paints its own pastel background with `size_full()`.
 - A layout's `herdr-app check` renders only the no-props role; check the popups live.
