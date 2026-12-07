@@ -19,6 +19,9 @@ FURS = {
     "tabby":  {"K": "#46382B", "O": "#B89D7C", "D": "#6F5A45", "L": "#F1E6D2", "E": "#3A2F26"},
     "grey":   {"K": "#3B404B", "O": "#AEB4BF", "D": "#8A909C", "L": "#E8EAEE", "E": "#2E3340"},
     "spotted": {"K": "#4A4650", "O": "#F7F4EE", "D": "#F7F4EE", "L": "#FFFFFF", "E": "#3A2A2A", "S": "#3E3B47"},
+    # all-black cat with green eyes, colors from a hand-drawn face: stripes, belly and muzzle match
+    # the fur, and the eye shine (W) is the drawing's own near-white
+    "void":   {"K": "#000101", "O": "#252523", "D": "#252523", "L": "#252523", "E": "#04CE1F", "W": "#FEFFFF"},
 }
 
 # ---------- parts ----------

@@ -84,8 +84,8 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   `app.settings`, `app.palette`, `app.help`, `app.whats_new`, `app.feedback`; `setAgentOrder`
   (blocked, working, done, idle, archived).
 - **Art** (`mods/scratchpad/art/`, all generated): `cats.py` writes `<fur>_<pose>_<0|1>.svg` for
-  furs orange/tabby/grey/spotted and poses play/scared/sleep/sit, mirrored `_l` play frames, and
-  `<fur>_face.svg`; `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
+  furs orange/tabby/grey/spotted/void and poses play/scared/sleep/sit, mirrored `_l` play
+  frames, and `<fur>_face.svg`; `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
 
