@@ -44,6 +44,7 @@ All sprites are generated. Edit and rerun the scripts in `mods/scratchpad/art/`:
 
 ```sh
 python mods/scratchpad/art/cats.py mods/scratchpad/art            # cats (add a 2nd arg for a preview PNG)
+python mods/scratchpad/art/fluffy.py mods/scratchpad/art         # the long-haired fluffy cat
 python mods/scratchpad/art/furniture.py mods/scratchpad/art       # room, box, crown, icons
 python mods/scratchpad/art/preview.py ~/.config/herdr-app         # layouts/scratchpad.svg
 ```

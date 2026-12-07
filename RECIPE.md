@@ -1,7 +1,8 @@
 # The Scratch Pad
 
 A cozy pastel cat room across the top of the window where every agent is a chubby pixel-art cat
-with its own random fur (orange, tabby, grey or white with black spots) and name. Cats play,
+with its own random fur (orange, tabby, grey, white with black spots, black, tuxedo, tortie,
+calico, or a long-haired fluffy orange) and name. Cats play,
 panic, nap or preen to show what their agent is doing; below them, a lavender rail and the shown
 tab's terminals, dark with pastel text, in soft pastel frames.
 
@@ -91,6 +92,9 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   smooth noise fixed per body part, so they sit still from frame to frame. The all-black furs
   (void, tuxedo) take an outline lighter than the fur; the rest a darker one. A fur whose closed
   eyes would vanish against it sets `C`, the closed-eye color (the tortie does).
+  `fluffy.py` writes the fluffy cat the same way, from whole hand-drawn frames instead of parts
+  (only in orange). Its head is 12 wide at the ears like the others, with a column of cheek fluff
+  each side; its face is padded to the other faces' 12:10 shape so headers don't squash it.
   `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
