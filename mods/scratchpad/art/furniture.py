@@ -194,14 +194,14 @@ def beanie():  # 10 x 7, sage knit with a cream pompom
         "oooooooooo",
     ], {"o": "#5E7F6B", "Y": "#FFFDF8", "M": "#97C1A9", "m": "#B6CFB6", "N": "#CCE2CB"})
 
-def bow_tie():  # 9 x 5, teal (no fur is near it, so it shows on every cat), worn under the chin
+def bow_tie():  # 9 x 5, coral, worn under the chin
     return sprite([
         "oo.....oo",
         "oBBoooBBo",
         "oBbo#obBo",
         "oBBoooBBo",
         "oo.....oo",
-    ], {"o": "#2F6B6B", "B": "#55CBCD", "b": "#A2E1DB", "#": "#3FA9AB"})
+    ], {"o": "#8A3F37", "B": "#FF968A", "b": "#FFAEA5", "#": "#E06F63"})
 
 # ---------------- cardboard box where archived cats hide: 26 x 17 ----------------
 BOX = {"o": "#8A6A4E", "B": "#E8C39A", "b": "#D4A97C", "d": "#B98D66", "t": "#F6EAC2"}
