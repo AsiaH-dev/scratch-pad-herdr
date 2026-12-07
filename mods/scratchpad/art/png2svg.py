@@ -2,7 +2,8 @@
 Usage: python png2svg.py [--delete] drawing.png [more.png ...]
 Writes drawing.svg next to each PNG. With --delete, each PNG is removed once its SVG is written.
 One art pixel becomes one SVG unit. Draw at the art's real size (the crown is 9 x 6). A PNG
-exported scaled up (every pixel a matching k x k block) is shrunk back to 1x on its own.
+exported scaled up (each pixel a k x k block) is shrunk back to 1x on its own, even if a few
+edge pixels are off by one.
 Colors a step or two apart (export noise, invisible) are merged into one.
 Fully transparent pixels are left out; any other alpha is kept as fill-opacity.
 Needs only the Python standard library.
@@ -53,7 +54,8 @@ def read_png(path):
                 al = s[x * 2 + 1] if ctype == 4 else 255
             else:
                 r, g, b = s[x * channels:x * channels + 3]; al = s[x * 4 + 3] if ctype == 6 else 255
-            px.append((r, g, b, al))
+            # apps often keep stray color in fully transparent pixels; drop it so they all match
+            px.append((r, g, b, al) if al else (0, 0, 0, 0))
         out.append(px)
     return w, h, out
 
@@ -61,12 +63,23 @@ NOISE = 2   # colors this close on every channel count as the same color
 
 def close(a, b): return all(abs(p - q) <= NOISE for p, q in zip(a, b))
 
+STRAY = 0.01   # share of pixels that may miss their block: an export's edges can be a pixel off
+
 def unscale(w, h, px):
-    """Shrink an export where every art pixel is a k x k block back to one pixel per block."""
+    """Shrink an export where each art pixel is a k x k block back to one pixel per block, taking
+    each block's most common color. Tries the biggest k first."""
+    from collections import Counter
     for k in range(min(w, h), 1, -1):
         if w % k or h % k: continue
-        if all(close(px[y][x], px[y - y % k][x - x % k]) for y in range(h) for x in range(w)):
-            return w // k, h // k, [row[::k] for row in px[::k]], k
+        out, off = [], 0
+        for by in range(0, h, k):
+            row = []
+            for bx in range(0, w, k):
+                c, n = Counter(px[by + j][bx + i] for j in range(k) for i in range(k)).most_common(1)[0]
+                row.append(c); off += k * k - n
+            out.append(row)
+            if off > STRAY * w * h: break
+        if off <= STRAY * w * h: return w // k, h // k, out, k
     return w, h, px, 1
 
 def denoise(px):
@@ -99,8 +112,8 @@ if __name__ == "__main__":
     paths = [a for a in args if a != "--delete"]
     if not paths: sys.exit(__doc__)
     for path in paths:
-        w, h, px, k = unscale(*read_png(path))   # exits on a bad PNG, before anything is deleted
-        px = denoise(px)
+        w, h, px = read_png(path)   # exits on a bad PNG, before anything is deleted
+        w, h, px, k = unscale(w, h, denoise(px))
         dest = os.path.splitext(path)[0] + ".svg"
         with open(dest, "w") as fh: fh.write(to_svg(w, h, px))
         note = f", shrunk from {k}x" if k > 1 else ""
