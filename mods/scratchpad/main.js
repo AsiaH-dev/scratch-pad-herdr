@@ -62,13 +62,15 @@ const fallbackId = (addr) => ({ fur: FURS[hash(addr) % FURS.length], name: NAMES
 
 // Shows frame A and frame B in turn. Herdr has no native image-frame animation, so each frame
 // runs a linear opacity loop pushed far past 0..1: opacity clamps, so each frame sits fully shown
-// or fully hidden. The range is wide enough that the crossing lasts well under one ~33 ms redraw;
-// a slower crossing leaves both frames half transparent and the room shows through the cat.
+// or fully hidden, and the brief crossing in between is a fade. A redraw can land mid-fade, so the
+// fades are staggered: B (on top) fades in before A (underneath) fades out, and on the way back A
+// returns before B leaves. One frame is always fully drawn, so the room never shows through the
+// cat. The wide range keeps each fade to a millisecond or two, so a caught one is rare too.
 function flip(id, a, b, w, h, period) {
   const layer = (src, from, to, key) => div().id(`${id}-${key}`).absolute().left(0).top(0).w(w).h(h)
     .loop("opacity", { from, to, period, easing: "linear" })
     .child(image(src).w(w).h(h));
-  return div().relative().w(w).h(h).child(layer(a, 500, -499, "a")).child(layer(b, -499, 500, "b"));
+  return div().relative().w(w).h(h).child(layer(a, 1000, -999, "a")).child(layer(b, -997, 1002, "b"));
 }
 
 export default class ScratchPad extends View {
