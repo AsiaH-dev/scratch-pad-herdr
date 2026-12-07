@@ -22,10 +22,18 @@ FURS = {
     # all-black cat with green eyes, from a hand-drawn face. Mostly-black cats take a lighter
     # outline than their fur, like light catching the edge: it keeps closed eyes, chin and paws
     # readable. Stripes, belly and muzzle all match the fur.
-    "void":   {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#000101", "E": "#04CE1F", "W": "#FEFFFF"},
+    "void":   {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#000101", "E": "#6FD9A0", "W": "#FEFFFF"},
     # black with a white blaze, muzzle, chest and paws (L), from a hand-drawn face; M is the white
     # marking MARKINGS paints on its head
-    "tuxedo": {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#FFFFFF", "M": "#FFFFFF", "E": "#04CE1F", "W": "#FFFFFF"},
+    "tuxedo": {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#FFFFFF", "M": "#FFFFFF", "E": "#6FD9A0", "W": "#FFFFFF"},
+    # black mottled with ginger (R) and brown (N) all over, green eyes. Enough ginger to hold a dark
+    # outline like the other cats; closed eyes (C) get a light gray so they don't vanish on black
+    "tortie": {"K": "#2A1A12", "C": "#8E8C88", "O": "#1A1414", "D": "#1A1414", "L": "#1A1414", "S": "#1A1414",
+               "R": "#D9813F", "N": "#7A4A2A", "E": "#6FD9A0", "W": "#FFFFFF"},
+    # white with black (S) and orange (R) patches on the back, face and tail; white belly and paws;
+    # warm brown eyes and a dark warm brown outline
+    "calico": {"K": "#3A2A22", "O": "#F7F4EE", "D": "#F7F4EE", "L": "#FFFFFF", "S": "#3E3B47",
+               "R": "#F2A65E", "E": "#8A5A2B"},
 }
 
 # ---------- parts ----------
@@ -308,9 +316,9 @@ def write_png(path, grid, pal, scale, bg):
 
 os.makedirs(OUT, exist_ok=True)
 frames = {}
-# Per-fur head markings, laid over every pose's head. "M" paints fur (O, D, L, S) with the fur's M
-# color; "O" turns muzzle or stripes (L, D, S) back into plain fur. Eyes, nose, cheeks, mouth and
-# outline are never touched.
+# Per-fur head markings, laid over every pose's head. A letter paints fur (O, D, L, S) that color
+# from the fur's palette ("M" for the tuxedo's white); "O" turns muzzle or stripes (L, D, S) back
+# into plain fur. Eyes, nose, cheeks, mouth and outline are never touched.
 MARKINGS = {
     "tuxedo": [   # a blaze from the forehead to a small white muzzle
         "............",
@@ -324,21 +332,93 @@ MARKINGS = {
         "..OOMMMMOO..",
         "............",
     ],
+    "tortie": [   # ginger over the right eye and ear, brown flecks on the left
+        "............",
+        "..N......RR.",
+        "...N....R.R.",
+        ".......RRRR.",
+        "..N.....RRR.",
+        "..........R.",
+        "....N.....R.",
+        "..R.....RR..",
+        "...RR.......",
+        "............",
+    ],
+    "calico": [   # black left ear and eye (the S patch), orange right ear, white blaze and muzzle
+        "............",
+        "........RR..",
+        "........R.R.",
+        ".......RRRR.",
+        "........RRR.",
+        ".S........R.",
+        ".S........R.",
+        "............",
+        "............",
+        "............",
+    ],
 }
 
+# Per-fur body patches: (letters they may repaint, [(patch letter, blob size, how much)]). Blobs come
+# from smooth noise fixed per body part, so a patch sits in the same place in both frames.
+PATCHES = {
+    "tortie": ("ODLS", [("R", 3, 0.36), ("N", 2, 0.30)]),   # small, mottled
+    "calico": ("ODS", [("S", 5, 0.34), ("R", 5, 0.42)]),    # big patches; belly and paws stay white
+}
+
+def _hash(*v):
+    h = 2166136261
+    for c in repr(v): h = ((h ^ ord(c)) * 16777619) & 0xFFFFFFFF
+    return h / 0xFFFFFFFF
+
+def _noise(seed, x, y, size):
+    """Smooth value noise in [0, 1): random values on a grid `size` pixels apart, blended between."""
+    gx, gy = x / size, y / size
+    x0, y0 = int(gx // 1), int(gy // 1)
+    fx, fy = gx - x0, gy - y0
+    fx, fy = fx * fx * (3 - 2 * fx), fy * fy * (3 - 2 * fy)
+    v = lambda i, j: _hash(seed, x0 + i, y0 + j)
+    top = v(0, 0) * (1 - fx) + v(1, 0) * fx
+    bot = v(0, 1) * (1 - fx) + v(1, 1) * fx
+    return top * (1 - fy) + bot * fy
+
+def _part(spr):
+    """A stable name for a body part, shared by its two frames, so both get the same patches."""
+    for name, val in globals().items():
+        if val is spr: return name.removesuffix("_A").removesuffix("_B").removesuffix("_BREATH")
+        if name in ("SCARED_TAIL", "SCARED_BODY") and any(spr is f for f in val): return name
+    return "part"
+
 def marked(layers, fur):
-    mask = MARKINGS.get(fur)
-    if not mask: return layers
-    def paint(h):
+    mask, patches = MARKINGS.get(fur), PATCHES.get(fur)
+    if not mask and not patches: return layers
+    def paint_head(h):
         out = []
         for r, row in enumerate(h):
             cells = list(row)
             for c, want in enumerate(mask[r]):
-                if want == "M" and cells[c] in "ODLS": cells[c] = "M"
-                elif want == "O" and cells[c] in "DLS": cells[c] = "O"
+                if want == "O":
+                    if cells[c] in "DLS": cells[c] = "O"
+                elif want != "." and cells[c] in "ODLS": cells[c] = want
             out.append("".join(cells))
         return out
-    return [(paint(spr) if isinstance(spr, Head) else spr, x, y) for spr, x, y in layers]
+    def paint_body(spr):
+        allowed, blobs = patches
+        part = _part(spr)
+        out = []
+        for y, row in enumerate(spr):
+            cells = list(row)
+            for x, ch in enumerate(cells):
+                if ch not in allowed: continue
+                for letter, size, amount in blobs:
+                    if _noise((fur, part, letter), x, y, size) < amount: cells[x] = letter; break
+            out.append("".join(cells))
+        return out
+    res = []
+    for spr, x, y in layers:
+        if isinstance(spr, Head): spr = paint_head(spr) if mask else spr
+        elif patches: spr = paint_body(spr)
+        res.append((spr, x, y))
+    return res
 
 for fur in FURS:
     for pose, fn in POSES.items():

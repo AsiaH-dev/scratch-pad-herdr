@@ -84,10 +84,14 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   `app.settings`, `app.palette`, `app.help`, `app.whats_new`, `app.feedback`; `setAgentOrder`
   (blocked, working, done, idle, archived).
 - **Art** (`mods/scratchpad/art/`, all generated): `cats.py` writes `<fur>_<pose>_<0|1>.svg` for
-  furs orange/tabby/grey/spotted/void/tuxedo and poses play/scared/sleep/sit, mirrored `_l`
-  play frames, and `<fur>_face.svg`. A fur is a palette; one with a face pattern the palette
-  can't express (the tuxedo's blaze) also gets a `MARKINGS` overlay laid on every pose's head.
-  Mostly-black furs take an outline lighter than the fur. `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
+  furs orange/tabby/grey/spotted/void/tuxedo/tortie/calico and poses play/scared/sleep/sit,
+  mirrored `_l` play frames, and `<fur>_face.svg`. A fur is a palette; one with a face pattern the
+  palette can't express (the tuxedo's blaze, the calico's two-colored ears) also gets a `MARKINGS`
+  overlay laid on every pose's head, and a patched coat (tortie, calico) gets `PATCHES`: blobs from
+  smooth noise fixed per body part, so they sit still from frame to frame. The all-black furs
+  (void, tuxedo) take an outline lighter than the fur; the rest a darker one. A fur whose closed
+  eyes would vanish against it sets `C`, the closed-eye color (the tortie does).
+  `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
 
