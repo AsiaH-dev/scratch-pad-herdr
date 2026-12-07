@@ -50,4 +50,19 @@ python mods/scratchpad/art/furniture.py mods/scratchpad/art       # room, box, h
 python mods/scratchpad/art/preview.py ~/.config/herdr-app         # layouts/scratchpad.svg
 ```
 
+### Drawing your own accessory
+
+1. Draw it in any pixel-art app at its real size, one PNG pixel per art pixel, on a transparent
+   background. A cat's head is 12 x 10, so a hat about 7 to 12 wide fits. Keep it left-right
+   symmetric: the same file is worn by cats facing either way.
+2. Turn it into a crisp SVG: `python mods/scratchpad/art/png2svg.py my_hat.png` writes
+   `my_hat.svg` next to it. Add `--delete` to remove each PNG once its SVG is written. A PNG
+   exported scaled up (say at 4x) is shrunk back to its real size. Put the SVG in
+   `mods/scratchpad/art/`, under a name the scripts don't write (rerunning `furniture.py`
+   overwrites `crown.svg`, `top_hat.svg` and the others it draws).
+3. Add it to `WEAR` in `mods/scratchpad/main.js`: `{ key: "my_hat", label: "My hat", w: 9, h: 6,
+   seat: 1 }`. `w` and `h` are the drawing's size. `seat` is how many rows of the head the hat's
+   bottom edge sits into: 0 rests on the ear tips, 2 pulls it down over the ears. For something
+   worn under the chin, put `chin: true` instead of `seat`.
+
 See [RECIPE.md](RECIPE.md) for how it's built.

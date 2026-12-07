@@ -93,6 +93,8 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   party_hat, beanie, bow_tie, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
+  `png2svg.py` turns hand-drawn pixel-art PNGs (drawn at 1x) into the same kind of SVG, using only
+  the standard library.
 
 ## Watch out
 
