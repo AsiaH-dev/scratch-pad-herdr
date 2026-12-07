@@ -36,7 +36,9 @@ herdr-app do layout.switch --name scratchpad
   command palette, help and the layout switcher.
 - **Archive** puts a tab away (Herdr's `tab.settle`): it keeps running, and its cat hides in the
   cardboard box. Click the box to bring tabs back. A tab comes back by itself if its agent needs you.
-- The shown tab's cat wears a crown and a pink name tag, and holds still.
+- The shown tab's cat wears a pink name tag and holds still. It also wears a crown, or whatever
+  you pick from the wardrobe at the top of any cat's right-click menu: a top hat, party hat,
+  beanie, bow tie or nothing.
 
 ## Changing the art
 
@@ -44,7 +46,7 @@ All sprites are generated. Edit and rerun the scripts in `mods/scratchpad/art/`:
 
 ```sh
 python mods/scratchpad/art/cats.py mods/scratchpad/art            # cats (add a 2nd arg for a preview PNG)
-python mods/scratchpad/art/furniture.py mods/scratchpad/art       # room, box, crown, icons
+python mods/scratchpad/art/furniture.py mods/scratchpad/art       # room, box, hats, icons
 python mods/scratchpad/art/preview.py ~/.config/herdr-app         # layouts/scratchpad.svg
 ```
 

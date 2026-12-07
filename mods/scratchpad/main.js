@@ -26,8 +26,26 @@ const C = {
   bubble: "#FF968A", bubbleInk: "#FFFDF8", heart: "#FF968A", zzz: "#A983A9",
   activeTag: "#F3B0C3", danger: "#B5443A", menuBg: "#FFFDF8", menuHover: "#FEE1E8",
 };
-// where the crown sits on each pose's head (art pixels from the sprite's top-left, frame 0)
-const CROWN = { play: { x: 18, y: 3 }, play_l: { x: 8, y: 3 }, scared: { x: 25, y: 6 }, sleep: { x: 21, y: 11 }, sit: { x: 13, y: 3 } };
+// where each pose's 12-wide head sits (art pixels from the sprite's top-left, in frame 0, which the
+// active cat holds). `top` is the head's first row with ears in it: a scared cat flattens them.
+const HEAD = { play: { x: 17, y: 8 }, play_l: { x: 7, y: 8 }, scared: { x: 24, y: 10, top: 1 }, sleep: { x: 20, y: 16 }, sit: { x: 12, y: 8 } };
+// What the active tab's cat wears, picked from the wardrobe in a cat's right-click menu.
+// A hat's bottom row lands `seat` rows into the head; the bow tie goes under the chin.
+const WEAR = [
+  { key: "crown", label: "Crown", w: 9, h: 6, seat: 0 },
+  { key: "top_hat", label: "Top hat", w: 9, h: 8, seat: 1 },
+  { key: "party_hat", label: "Party hat", w: 7, h: 9, seat: 1 },
+  { key: "beanie", label: "Beanie", w: 10, h: 7, seat: 2 },
+  { key: "bow_tie", label: "Bow tie", w: 9, h: 5, chin: true },
+];
+const WEAR_KEY = "scratchpad.wear";   // a WEAR key, or "none"; unset means the crown
+const wearing = () => { const k = shared(WEAR_KEY); return k === "none" ? null : WEAR.find((x) => x.key === k) ?? WEAR[0]; };
+function wearAt(item, pose) {
+  const hd = HEAD[pose], x = hd.x + Math.floor((12 - item.w) / 2);
+  if (!item.chin) return { x, y: hd.y + (hd.top ?? 0) + item.seat - item.h + 1 };
+  // a sleeping cat's chin rests on the ground, so it wears the bow on its ear instead
+  return pose === "sleep" ? { x: hd.x + 5, y: hd.y - 3 } : { x, y: hd.y + 8 };
+}
 const BOX = { w: 30, h: 20 };
 const STATUS = {
   working: { word: "playing", color: "#3E7F7B", dot: "#8FCACA" },
@@ -266,7 +284,7 @@ export default class ScratchPad extends View {
     const dir = kind === "play" && c.dir < 0 ? "_l" : "";
     const src = (f) => `${ART}/${id.fur}_${kind}_${f}${dir}.svg`;
     const period = { play: 760, scared: 260, sleep: 3200, sit: 2200 }[kind];
-    const active = !!c.active;   // the shown tab's cat: holds still, wears a crown and a pink tag
+    const active = !!c.active;   // the shown tab's cat: holds still, wears the wardrobe pick and a pink tag
     let sprite = active ? image(src(0)).w(w).h(h) : flip(`spr-${addr}-${kind}${dir}`, src(0), src(1), w, h, period);
     if (kind === "scared" && !active) sprite = div().id(`shake-${addr}`).loop("left", { from: -px(0.6), to: px(0.6), period: 140 }).child(sprite);
 
@@ -291,14 +309,15 @@ export default class ScratchPad extends View {
       .transition("left", { duration: kind === "play" ? 3000 : 900, easing: "ease-in-out" })
       .transition("top", { duration: 900, easing: "ease-in-out" })
       .on_click(() => run("agent.focus", { terminal: addr }))
-      .on_mouse_down("right", () => openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: 250, height: 208,
+      .on_mouse_down("right", () => openOverlay({ mod: "scratchpad", kind: "popup", at: "pointer", width: 250, height: 268,
         props: { role: "menu", address: addr, tab: a.tab, name: id.name, fur: id.fur, tabName: a.tab_name } }))
       .on_hover((on, cx) => { this.hovered = on ? addr : (this.hovered === addr ? null : this.hovered); cx.notify(); })
       .child(sprite);
     if (showLabel) el.child(label);
-    if (active) {
-      const k = CROWN[kind === "play" && dir ? "play_l" : kind];
-      el.child(image(`${ART}/crown.svg`).absolute().left(px(k.x)).top(px(k.y)).w(px(9)).h(px(6)));
+    const item = active && wearing();
+    if (item) {
+      const at = wearAt(item, kind === "play" && dir ? "play_l" : kind);
+      el.child(image(`${ART}/${item.key}.svg`).absolute().left(px(at.x)).top(px(at.y)).w(px(item.w)).h(px(item.h)));
     }
 
     if (kind === "sleep" && !active) {
@@ -328,6 +347,17 @@ export default class ScratchPad extends View {
       .child(v_flex().min_w(0)
         .child(div().text_size(13).font_weight(800).text_color(C.ink).child(p.name))
         .child(div().text_size(11).text_color(C.inkSoft).truncate().child(p.tabName)));
+    const current = wearing()?.key ?? "none";
+    const tile = (key, label, content) => div().id(`w-${key}`).w(34).h(30).rounded(6).flex().items_center().justify_center()
+      .cursor_pointer().border(1).border_color(key === current ? C.outline : "#00000000")
+      .bg(key === current ? C.menuHover : "#00000000").hover((s) => s.bg(C.menuHover))
+      .tooltip(label).accessibility_label(`Wear: ${label}`)
+      .on_click((_e, cx) => { setShared(WEAR_KEY, key); cx.notify(); }).child(content);
+    const wardrobe = v_flex().px(4).pb(6).mb(2).border_b(1).border_color(C.pill)
+      .child(div().px(6).pb(3).text_size(11).font_weight(700).text_color(C.inkSoft).child("The selected cat wears"))
+      .child(h_flex().gap(4).px(2)
+        .children(WEAR.map((x) => tile(x.key, x.label, image(`${ART}/${x.key}.svg`).w(x.w * 2).h(x.h * 2))))
+        .child(tile("none", "Nothing", div().text_size(11).font_weight(700).text_color(C.inkSoft).child("none"))));
     const body = this.confirm === p.tab
       ? [div().px(10).py(4).text_size(12).text_color(C.ink).child(`Close "${p.tabName}"? Everything running in it ends.`),
          item("yes", "Yes, close it", () => { run("tab.close", { id: p.tab, confirmed: true }); done(); }, C.danger),
@@ -336,7 +366,7 @@ export default class ScratchPad extends View {
          item("rename", "Rename tab…", () => { done(); run("tab.rename", { id: p.tab }); }),
          item("archive", "Archive (put in the box)", () => { run("tab.settle", { id: p.tab }); done(); }),
          item("close", "Close session…", () => { this.confirm = p.tab; }, C.danger)];
-    return v_flex().size_full().bg(C.menuBg).p(6).gap(1).child(head).children(body);
+    return v_flex().size_full().bg(C.menuBg).p(6).gap(1).child(head).when(this.confirm !== p.tab, (e) => e.child(wardrobe)).children(body);
   }
 
   // ---------- the archive box's list of settled tabs ----------
