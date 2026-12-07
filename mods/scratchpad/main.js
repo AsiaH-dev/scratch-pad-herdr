@@ -9,7 +9,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, panes, props, run, setAgentOrder, shared, setShared, settings, openOverlay, closeOverlay, knownAgents, keys, layouts, window as appWindow } from "herdr";
 
 const ART = "mods/scratchpad/art";
-const FURS = ["orange", "tabby", "grey", "spotted", "void"];
+const FURS = ["orange", "tabby", "grey", "spotted", "void", "tuxedo"];
 const NAMES = [
   "Mochi", "Biscuit", "Pumpkin", "Noodle", "Tofu", "Pickle", "Waffles", "Clover", "Peaches", "Muffin",
   "Bean", "Sprout", "Ziggy", "Olive", "Pudding", "Nugget", "Maple", "Juniper", "Toast", "Basil",

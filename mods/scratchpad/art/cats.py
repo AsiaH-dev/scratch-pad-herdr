@@ -23,6 +23,9 @@ FURS = {
     # outline than their fur, like light catching the edge: it keeps closed eyes, chin and paws
     # readable. Stripes, belly and muzzle all match the fur.
     "void":   {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#000101", "E": "#04CE1F", "W": "#FEFFFF"},
+    # black with a white blaze, muzzle, chest and paws (L), from a hand-drawn face; M is the white
+    # marking MARKINGS paints on its head
+    "tuxedo": {"K": "#55534F", "O": "#000101", "D": "#000101", "L": "#FFFFFF", "M": "#FFFFFF", "E": "#04CE1F", "W": "#FFFFFF"},
 }
 
 # ---------- parts ----------
@@ -38,8 +41,10 @@ HEAD = [
     ".KLLLLLLLLK.",
     "..KKKKKKKK..",
 ]
+class Head(list): pass   # a head sprite, so a fur's MARKINGS can find it in a pose
+
 def head(eyes=None, mouth=None, ears=None, cheeks=None):
-    h = list(HEAD)
+    h = Head(HEAD)
     if ears: h[0:3] = ears
     if eyes: h[5:7] = eyes
     if cheeks: h[7] = cheeks
@@ -303,10 +308,42 @@ def write_png(path, grid, pal, scale, bg):
 
 os.makedirs(OUT, exist_ok=True)
 frames = {}
+# Per-fur head markings, laid over every pose's head. "M" paints fur (O, D, L, S) with the fur's M
+# color; "O" turns muzzle or stripes (L, D, S) back into plain fur. Eyes, nose, cheeks, mouth and
+# outline are never touched.
+MARKINGS = {
+    "tuxedo": [   # a blaze from the forehead to a small white muzzle
+        "............",
+        "............",
+        "............",
+        ".....MM.....",
+        ".....MM.....",
+        ".....MM.....",
+        ".....MM.....",
+        "..OOM..MOO..",
+        "..OOMMMMOO..",
+        "............",
+    ],
+}
+
+def marked(layers, fur):
+    mask = MARKINGS.get(fur)
+    if not mask: return layers
+    def paint(h):
+        out = []
+        for r, row in enumerate(h):
+            cells = list(row)
+            for c, want in enumerate(mask[r]):
+                if want == "M" and cells[c] in "ODLS": cells[c] = "M"
+                elif want == "O" and cells[c] in "DLS": cells[c] = "O"
+            out.append("".join(cells))
+        return out
+    return [(paint(spr) if isinstance(spr, Head) else spr, x, y) for spr, x, y in layers]
+
 for fur in FURS:
     for pose, fn in POSES.items():
         for f in (0, 1):
-            g = compose(fn(f))
+            g = compose(marked(fn(f), fur))
             frames[(fur, pose, f)] = g
             with open(os.path.join(OUT, f"{fur}_{pose}_{f}.svg"), "w") as fh:
                 fh.write(to_svg(g, colors(fur)))
@@ -315,7 +352,7 @@ for fur in FURS:
                     fh.write(to_svg([row[::-1] for row in g], colors(fur)))
     # face for pane headers
     with open(os.path.join(OUT, f"{fur}_face.svg"), "w") as fh:
-        fh.write(to_svg([list(r) for r in head()], colors(fur)))
+        fh.write(to_svg([list(r) for r in marked([(head(), 0, 0)], fur)[0][0]], colors(fur)))
 
 if len(sys.argv) < 3:
     print("wrote", len(frames), "frames to", OUT); sys.exit(0)
