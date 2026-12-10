@@ -139,21 +139,69 @@ def rug():
                 c.px(x, y, "K" if d > 0.86 else "r" if d > 0.66 else "m" if 0.38 < d <= 0.48 else "R")
     return c
 
-# ---------------- tiny princess crown for the active tab's cat: 9 x 6 ----------------
-def crown():
-    c = Canvas(9, 6)
-    rows = [
+# ---------------- what the active tab's cat wears (the user picks one) ----------------
+# Keep each piece left-right symmetric: the same file sits on cats facing either way.
+def sprite(rows, pal):
+    c = Canvas(len(rows[0]), len(rows))
+    for y, r in enumerate(rows):
+        for x, ch in enumerate(r):
+            if ch != ".": c.px(x, y, pal[ch])
+    return c
+
+def crown():  # 9 x 6, tiny princess crown
+    return sprite([
         "....o....",
         "...oJo...",
         ".o.oYo.o.",
         "oYoYYYoYo",
         "oYYYJYYYo",
         "ooooooooo",
-    ]
-    for y, r in enumerate(rows):
-        for x, ch in enumerate(r):
-            if ch != ".": c.px(x, y, {"o": "#B98A3E", "Y": "#F6D77A", "J": "#F3B0C3"}[ch])
-    return c
+    ], {"o": "#B98A3E", "Y": "#F6D77A", "J": "#F3B0C3"})
+
+def top_hat():  # 9 x 8, plum with a pink band
+    return sprite([
+        "..ooooo..",
+        "..oHhHo..",
+        "..oHhHo..",
+        "..oHHHo..",
+        "..oPPPo..",
+        "..oHHHo..",
+        "ooooooooo",
+        "ooooooooo",
+    ], {"o": "#3E3448", "H": "#6B5A7A", "h": "#8E7C9E", "P": "#F3B0C3"})
+
+def party_hat():  # 7 x 9, striped cone with a pompom
+    return sprite([
+        "..oYo..",
+        "..oYo..",
+        "...o...",
+        "..oAo..",
+        "..oBo..",
+        ".oAAAo.",
+        ".oBBBo.",
+        "oAAAAAo",
+        "ooooooo",
+    ], {"o": "#7A6577", "Y": "#F6D77A", "A": "#ABDEE6", "B": "#F3B0C3"})
+
+def beanie():  # 10 x 7, sage knit with a cream pompom
+    return sprite([
+        "...oooo...",
+        "...oYYo...",
+        "..oooooo..",
+        ".oMMmMMMo.",
+        "oMMmMMMmMo",
+        "oNoNoNoNoo",
+        "oooooooooo",
+    ], {"o": "#5E7F6B", "Y": "#FFFDF8", "M": "#97C1A9", "m": "#B6CFB6", "N": "#CCE2CB"})
+
+def bow_tie():  # 9 x 5, coral, worn under the chin
+    return sprite([
+        "oo.....oo",
+        "oBBoooBBo",
+        "oBbo#obBo",
+        "oBBoooBBo",
+        "oo.....oo",
+    ], {"o": "#8A3F37", "B": "#FF968A", "b": "#FFAEA5", "#": "#E06F63"})
 
 # ---------------- cardboard box where archived cats hide: 26 x 17 ----------------
 BOX = {"o": "#8A6A4E", "B": "#E8C39A", "b": "#D4A97C", "d": "#B98D66", "t": "#F6EAC2"}
@@ -194,6 +242,7 @@ def box(full):
     return c
 
 PIECES = {"cat_tree": cat_tree, "window": window, "bookshelf": bookshelf, "rug": rug, "crown": crown,
+          "top_hat": top_hat, "party_hat": party_hat, "beanie": beanie, "bow_tie": bow_tie,
           "box_empty": lambda: box(False), "box_full": lambda: box(True)}
 
 # one-color UI icons (drawn by the mod with svg(), tinted to the text color)

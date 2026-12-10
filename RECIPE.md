@@ -49,7 +49,11 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   state (`scratchpad.cats`, keyed by terminal address), so they never change for that agent.
   Entries for agents gone more than a day are forgotten. Names are unique while unused ones remain.
 - **The shown tab's cat** (agent's tab = active tab of the active space) holds still on frame A,
-  stops wandering, wears a gold princess crown and a pink (`#F3B0C3`) name tag, always visible.
+  stops wandering, wears the wardrobe pick and a pink (`#F3B0C3`) name tag, always visible.
+- **Wardrobe:** the cat right-click popup opens with a row of tiles: crown (the default), top hat,
+  party hat, beanie, bow tie, or none. The pick is one setting for whichever cat is shown, kept in
+  `shared("scratchpad.wear")`. Hats sit on the head (`HEAD` holds each pose's head position);
+  the bow tie goes under the chin, or on the ear of a sleeping cat, whose chin is on the ground.
 - **Click a cat:** `agent.focus`. **Right-click:** a popup with Visit session, Rename tab…
   (`tab.rename`, Herdr asks for the name), Archive (put in the box), Close session… (asks
   "Close "tab"? Everything running in it ends." first).
@@ -95,9 +99,12 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   `fluffy.py` writes the fluffy cat the same way, from whole hand-drawn frames instead of parts
   (only in orange). Its head is 12 wide at the ears like the others, with a column of cheek fluff
   each side; its face is padded to the other faces' 12:10 shape so headers don't squash it.
-  `furniture.py` writes cat_tree, window, bookshelf, rug, crown, box_empty,
+  `furniture.py` writes `furniture.py` writes cat_tree, window, bookshelf, rug, crown, top_hat,
+  party_hat, beanie, bow_tie, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
+  `png2svg.py` turns hand-drawn pixel-art PNGs (drawn at 1x) into the same kind of SVG, using only
+  the standard library.
 
 ## Watch out
 
@@ -124,7 +131,7 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
 - A cat keeps its fur and name across status changes and restarts.
 - Blocked cats stand center with a bubble; done cats sit right with hearts; idle cats fill the tree
   then the floor; working cats wander without overlapping blocked cats.
-- The shown tab's cat wears the crown and pink tag and stays still.
+- The shown tab's cat wears the wardrobe pick and the pink tag, and stays still.
 - Archiving a tab (rail or right-click) moves its cat into the box; the box lists it and brings it back.
 - Closing from the rail, the menu or the box asks first and then closes the tab.
 - +, the space name and Menu open their popups and each item runs its command.
