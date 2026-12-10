@@ -9,7 +9,7 @@ import { h_flex, v_flex } from "gpui-base";
 import { agents, spaces, panes, props, run, setAgentOrder, shared, setShared, settings, openOverlay, closeOverlay, knownAgents, keys, layouts, window as appWindow } from "herdr";
 
 const ART = "mods/scratchpad/art";
-const FURS = ["orange", "tabby", "grey", "spotted"];
+const FURS = ["orange", "tabby", "grey", "spotted", "void", "tuxedo", "tortie", "calico", "fluffy"];
 const NAMES = [
   "Mochi", "Biscuit", "Pumpkin", "Noodle", "Tofu", "Pickle", "Waffles", "Clover", "Peaches", "Muffin",
   "Bean", "Sprout", "Ziggy", "Olive", "Pudding", "Nugget", "Maple", "Juniper", "Toast", "Basil",
@@ -76,16 +76,27 @@ const AGENTS_CACHE = "new-menu.agents";   // herdr's own new-tab menu keeps the 
 const TAB_MENU_W = 230, TAB_MENU_H = 116, TAB_CONFIRM_H = 150;   // the tab pill's right-click menu, and its close question
 
 const hash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+// A fur no cat in the room wears is this many times likelier than one already there.
+const NEW_FUR_WEIGHT = 4;
+const pickFur = (inRoom) => {
+  const weights = FURS.map((f) => (inRoom.has(f) ? 1 : NEW_FUR_WEIGHT));
+  let r = Math.random() * weights.reduce((a, b) => a + b, 0);
+  for (let i = 0; i < FURS.length; i++) if ((r -= weights[i]) < 0) return FURS[i];
+  return FURS[FURS.length - 1];
+};
 const fallbackId = (addr) => ({ fur: FURS[hash(addr) % FURS.length], name: NAMES[hash("n" + addr) % NAMES.length] });
 
 // Shows frame A and frame B in turn. Herdr has no native image-frame animation, so each frame
-// fades on a linear opacity loop pushed far past 0..1: opacity clamps, so each frame sits fully
-// shown or fully hidden and only the brief crossing in between is a fade.
+// runs a linear opacity loop pushed far past 0..1: opacity clamps, so each frame sits fully shown
+// or fully hidden, and the brief crossing in between is a fade. A redraw can land mid-fade, so the
+// fades are staggered: B (on top) fades in before A (underneath) fades out, and on the way back A
+// returns before B leaves. One frame is always fully drawn, so the room never shows through the
+// cat. The wide range keeps each fade to a millisecond or two, so a caught one is rare too.
 function flip(id, a, b, w, h, period) {
   const layer = (src, from, to, key) => div().id(`${id}-${key}`).absolute().left(0).top(0).w(w).h(h)
     .loop("opacity", { from, to, period, easing: "linear" })
     .child(image(src).w(w).h(h));
-  return div().relative().w(w).h(h).child(layer(a, 9, -8, "a")).child(layer(b, -8, 9, "b"));
+  return div().relative().w(w).h(h).child(layer(a, 1000, -999, "a")).child(layer(b, -997, 1002, "b"));
 }
 
 export default class ScratchPad extends View {
@@ -116,12 +127,15 @@ export default class ScratchPad extends View {
   }
 
   // ---------- identities: random fur + name per agent, kept in shared state ----------
-  identities(list) {
+  // `shown` holds the addresses of cats in the room (not archived in the box). A new cat leans
+  // toward a fur none of them has: repeats can happen, just less often.
+  identities(list, shown) {
     const now = Date.now();
     const stored = shared(IDS_KEY) ?? {};
     const map = { ...stored };
     let changed = false;
     const used = new Set(Object.values(map).map((v) => v.name));
+    const inRoom = new Set(list.filter((a) => shown.has(a.address) && map[a.address]).map((a) => map[a.address].fur));
     for (const a of list) {
       const cur = map[a.address];
       if (!cur) {
@@ -129,7 +143,9 @@ export default class ScratchPad extends View {
         const pool = free.length ? free : NAMES;
         const name = pool[Math.floor(Math.random() * pool.length)];
         used.add(name);
-        map[a.address] = { fur: FURS[Math.floor(Math.random() * FURS.length)], name, seen: now };
+        const fur = pickFur(inRoom);
+        if (shown.has(a.address)) inRoom.add(fur);
+        map[a.address] = { fur, name, seen: now };
         changed = true;
       } else if (now - (cur.seen ?? 0) > 3600e3) {
         map[a.address] = { ...cur, seen: now };
@@ -176,9 +192,9 @@ export default class ScratchPad extends View {
   // ---------- the cat room ----------
   room() {
     const all = agents();
-    const ids = this.identities(all);
     const allSpaces = spaces();
     const settled = new Set(allSpaces.flatMap((s) => s.tabs.filter((t) => t.settled).map((t) => t.id)));
+    const ids = this.identities(all, new Set(all.filter((a) => !settled.has(a.tab)).map((a) => a.address)));
     const activeTab = allSpaces.find((s) => s.active)?.tabs.find((t) => t.active)?.id;
     const list = all.filter((a) => !settled.has(a.tab));      // archived cats hide in the box
     const boxed = all.filter((a) => settled.has(a.tab));

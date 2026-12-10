@@ -1,7 +1,8 @@
 # The Scratch Pad
 
 A cozy pastel cat room across the top of the window where every agent is a chubby pixel-art cat
-with its own random fur (orange, tabby, grey or white with black spots) and name. Cats play,
+with its own random fur (orange, tabby, grey, white with black spots, black, tuxedo, tortie,
+calico, or a long-haired fluffy orange) and name. Cats play,
 panic, nap or preen to show what their agent is doing; below them, a lavender rail and the shown
 tab's terminals, dark with pastel text, in soft pastel frames.
 
@@ -88,8 +89,17 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
   `app.settings`, `app.palette`, `app.help`, `app.whats_new`, `app.feedback`; `setAgentOrder`
   (blocked, working, done, idle, archived).
 - **Art** (`mods/scratchpad/art/`, all generated): `cats.py` writes `<fur>_<pose>_<0|1>.svg` for
-  furs orange/tabby/grey/spotted and poses play/scared/sleep/sit, mirrored `_l` play frames, and
-  `<fur>_face.svg`; `furniture.py` writes cat_tree, window, bookshelf, rug, crown, top_hat,
+  furs orange/tabby/grey/spotted/void/tuxedo/tortie/calico and poses play/scared/sleep/sit,
+  mirrored `_l` play frames, and `<fur>_face.svg`. A fur is a palette; one with a face pattern the
+  palette can't express (the tuxedo's blaze, the calico's two-colored ears) also gets a `MARKINGS`
+  overlay laid on every pose's head, and a patched coat (tortie, calico) gets `PATCHES`: blobs from
+  smooth noise fixed per body part, so they sit still from frame to frame. The all-black furs
+  (void, tuxedo) take an outline lighter than the fur; the rest a darker one. A fur whose closed
+  eyes would vanish against it sets `C`, the closed-eye color (the tortie does).
+  `fluffy.py` writes the fluffy cat the same way, from whole hand-drawn frames instead of parts
+  (only in orange). Its head is 12 wide at the ears like the others, with a column of cheek fluff
+  each side; its face is padded to the other faces' 12:10 shape so headers don't squash it.
+  `furniture.py` writes `furniture.py` writes cat_tree, window, bookshelf, rug, crown, top_hat,
   party_hat, beanie, bow_tie, box_empty,
   box_full and one-color icons (icon_archive, icon_close, icon_menu, icon_check); `preview.py`
   writes the layout preview. Sprites are SVG rects with `shape-rendering="crispEdges"`.
@@ -99,8 +109,12 @@ pastel palette (every text color ≥ 5:1 on the background). Pastel palette: `#A
 ## Watch out
 
 - **Frame animation:** Herdr has no image-frame flipping. Each pose stacks frame A and B with
-  linear `.loop("opacity", …)` running from 9 to -8 and -8 to 9: opacity clamps, so each frame is
-  fully on or off and only the crossing fades. Don't animate with timers.
+  linear `.loop("opacity", …)`: A (underneath) from 1000 to -999, B (on top) from -997 to 1002.
+  Opacity clamps, so each frame is fully on or off apart from a brief fade. The fades are
+  staggered so one frame is always fully drawn: B fades in before A fades out, and A returns
+  before B fades out. Fading both at once leaves them half transparent together, and a redraw
+  landing then shows the room through the cat. Keep the range wide so the fades stay short.
+  Don't animate with timers.
 - Wandering is the only timer (3.4s, skipped while the window is hidden and when nobody works).
 - Popups get the theme's dark frame; each popup paints its own pastel background with `size_full()`.
 - A layout's `herdr-app check` renders only the no-props role; check the popups live.
