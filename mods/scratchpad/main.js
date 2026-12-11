@@ -58,6 +58,7 @@ const STATUS = {
 const GRID_H = 100, FLOOR_Y = 60, FEET_Y = 82;
 const CAT_W = 36, CAT_H = 26;
 const DONE_GAP = 28;   // proud cats sit this far apart (room for their labels)
+const SLEEP_GAP = 32;  // floor sleepers lie this far apart
 const TREE = { x: 4, w: 40, h: 78 };
 TREE.y = FEET_Y + 1 - TREE.h;
 // sprite-left offsets that put a sleeping cat on each platform (platform tops at 12/36/60 in the tree art)
@@ -163,7 +164,7 @@ export default class ScratchPad extends View {
 
   // ---------- playing cats wander the middle of the room ----------
   zone(gw, idleFloor, nDone) {
-    const left = TREE.x + TREE.w + 4 + idleFloor * 32;
+    const left = TREE.x + TREE.w + 4 + idleFloor * SLEEP_GAP;
     const right = gw - 12 - (nDone ? 30 + nDone * DONE_GAP : 52) - CAT_W;
     return [left, Math.max(left, right)];
   }
@@ -245,8 +246,8 @@ export default class ScratchPad extends View {
       const slot = TREE_SLOTS[i];
       cats.push({ a, kind: "sleep", x: TREE.x + slot.dx, y: TREE.y + slot.top - CAT_H, perch: true });
     });
-    floorIdle.forEach((a, i) => cats.push({ a, kind: "sleep", x: TREE.x + TREE.w + i * 32, y: FEET_Y - CAT_H + 1 }));
-    done.forEach((a, i) => cats.push({ a, kind: "sit", x: gw - 10 - 28 - i * DONE_GAP, y: FEET_Y - CAT_H + 1 }));
+    floorIdle.forEach((a, i) => cats.push({ a, kind: "sleep", x: TREE.x + TREE.w + i * SLEEP_GAP, y: FEET_Y - CAT_H + 1, slot: SLEEP_GAP }));
+    done.forEach((a, i) => cats.push({ a, kind: "sit", x: gw - 10 - 28 - i * DONE_GAP, y: FEET_Y - CAT_H + 1, slot: DONE_GAP }));
     working.forEach((a, i) => {
       const r = this.roam[a.address];
       cats.push({ a, kind: "play", x: r.x, y: FEET_Y - CAT_H + 1 - (i % 3) * 2, dir: r.dir });
@@ -306,7 +307,9 @@ export default class ScratchPad extends View {
 
     const hovered = this.hovered === addr;
     const showLabel = !c.perch || hovered || active;
-    const labelW = Math.max(96, px(34));
+    // A cat in a row gets a label a little narrower than the space to its neighbour, so an
+    // active cat's pink tag can't run under the next cat's name.
+    const labelW = c.slot ? px(c.slot - 2) : Math.max(96, px(34));
     // Floor cats wear their label underneath. Perched cats get it above their back, unless that
     // would poke out of the top of the room; then it hangs below them instead.
     const LABEL_H = 34;
